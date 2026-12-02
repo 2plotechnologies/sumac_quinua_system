@@ -1,0 +1,3 @@
+- [x] Permitir varias combinaciones independientes de menú por venta y mostrar cada una en resumen y ticket.
+- [x] Aplicar el nombre Sumac Quinua y paleta morada y verde en todas las pantallas.
+- [x] Probar los cálculos, validar la venta en el navegador y revisar el estado final.
