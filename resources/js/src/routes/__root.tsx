@@ -3,14 +3,18 @@ import {
   Outlet,
   Link,
   createRootRouteWithContext,
+  redirect,
+  useNavigate,
   useRouter,
+  useRouterState,
   HeadContent,
-  Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
+import { Loader2 } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 
-import appCss from "../styles.css?url";
+import { AuthProvider, useAuth } from "../lib/auth-context";
+import { getAuthToken } from "../lib/auth-storage";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -76,10 +80,20 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  beforeLoad: ({ location }) => {
+    const hasToken = Boolean(getAuthToken());
+    const isLoginRoute = location.pathname === "/login";
+
+    if (!hasToken && !isLoginRoute) {
+      throw redirect({ to: "/login", replace: true });
+    }
+
+    if (hasToken && isLoginRoute) {
+      throw redirect({ to: "/", replace: true });
+    }
+  },
   head: () => ({
     meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Sumac Quinua — Restaurante" },
       { name: "description", content: "Sistema de gestión para restaurantes pequeños." },
       { property: "og:title", content: "Sumac Quinua — Restaurante" },
@@ -89,34 +103,44 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:type", content: "website" },
     ],
-    links: [
-      { rel: "stylesheet", href: appCss },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap",
-      },
-    ],
   }),
-  shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
   errorComponent: ErrorComponent,
 });
 
-function RootShell({ children }: { children: ReactNode }) {
-  return (
-    <html lang="en">
-      <head>
-        <HeadContent />
-      </head>
-      <body>
-        {children}
-        <Scripts />
-      </body>
-    </html>
-  );
+function AuthGate({ children }: { children: ReactNode }) {
+  const { isAuthenticated, isBootstrapping } = useAuth();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const navigate = useNavigate();
+  const isLoginRoute = pathname === "/login";
+
+  useEffect(() => {
+    if (isBootstrapping) return;
+
+    if (!isAuthenticated && !isLoginRoute) {
+      void navigate({ to: "/login", replace: true });
+    } else if (isAuthenticated && isLoginRoute) {
+      void navigate({ to: "/", replace: true });
+    }
+  }, [isAuthenticated, isBootstrapping, isLoginRoute, navigate]);
+
+  if (isBootstrapping && !isLoginRoute) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-surface text-muted-foreground">
+        <div className="flex items-center gap-2.5 text-sm">
+          <Loader2 className="size-4 animate-spin text-brand" />
+          <span>Verificando sesión...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated && !isLoginRoute) {
+    return null;
+  }
+
+  return <>{children}</>;
 }
 
 function RootComponent() {
@@ -124,8 +148,13 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <HeadContent />
+      <AuthProvider>
+        <AuthGate>
+          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+          <Outlet />
+        </AuthGate>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

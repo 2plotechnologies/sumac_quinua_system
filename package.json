@@ -4,7 +4,10 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "dev": "vite"
+        "dev": "vite",
+        "lint": "npm --prefix resources/js run lint",
+        "format": "npm --prefix resources/js run format",
+        "typecheck": "node resources/js/node_modules/typescript/bin/tsc -p tsconfig.json --noEmit"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",

@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { LogOut } from "lucide-react";
 import { AppLayout } from "@/components/app-layout";
+import { useAuth } from "@/lib/auth-context";
 
 export const Route = createFileRoute("/perfil")({
   head: () => ({
@@ -20,13 +21,34 @@ export const Route = createFileRoute("/perfil")({
   component: PerfilPage,
 });
 
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "SQ";
+  return parts
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+}
+
 function PerfilPage() {
+  const { user, logout, isLoggingOut } = useAuth();
   const [form, setForm] = useState({
-    nombre: "María Fernández",
-    email: "maria@sabor.pe",
-    telefono: "+51 999 888 777",
+    nombre: user?.name ?? "",
+    email: user?.email ?? "",
+    telefono: "",
     password: "",
   });
+
+  useEffect(() => {
+    if (!user) return;
+    setForm((prev) => ({
+      ...prev,
+      nombre: user.name,
+      email: user.email,
+    }));
+  }, [user]);
+
+  const roleLabel = user?.role ? user.role.charAt(0).toUpperCase() + user.role.slice(1) : "Usuario";
 
   return (
     <AppLayout title="Mi Perfil">
@@ -34,11 +56,11 @@ function PerfilPage() {
         <div className="bg-card rounded-lg ring-1 ring-black/5 p-6">
           <div className="flex items-center gap-4 mb-6">
             <div className="size-16 rounded-full bg-brand-light text-brand grid place-items-center text-xl font-semibold">
-              MF
+              {getInitials(form.nombre)}
             </div>
             <div>
-              <h2 className="text-lg font-semibold">{form.nombre}</h2>
-              <p className="text-sm text-muted-foreground">Administradora</p>
+              <h2 className="text-lg font-semibold">{form.nombre || "Usuario"}</h2>
+              <p className="text-sm text-muted-foreground">{roleLabel}</p>
             </div>
           </div>
 
@@ -85,8 +107,13 @@ function PerfilPage() {
               Finaliza tu sesión actual en este dispositivo.
             </p>
           </div>
-          <button className="text-sm py-2 px-4 rounded-md border border-destructive/30 text-destructive hover:bg-destructive/5 font-medium flex items-center gap-1.5">
-            <LogOut className="size-4" /> Cerrar Sesión
+          <button
+            type="button"
+            onClick={() => void logout()}
+            disabled={isLoggingOut}
+            className="text-sm py-2 px-4 rounded-md border border-destructive/30 text-destructive hover:bg-destructive/5 font-medium flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <LogOut className="size-4" /> {isLoggingOut ? "Cerrando sesión..." : "Cerrar Sesión"}
           </button>
         </div>
       </div>

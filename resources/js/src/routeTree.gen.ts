@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as MesasRouteImport } from './routes/mesas'
 import { Route as PerfilRouteImport } from './routes/perfil'
 import { Route as PlatosRouteImport } from './routes/platos'
@@ -19,6 +20,11 @@ import { Route as VentasRouteImport } from './routes/ventas'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MesasRoute = MesasRouteImport.update({
@@ -49,6 +55,7 @@ const VentasRoute = VentasRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
   '/mesas': typeof MesasRoute
   '/perfil': typeof PerfilRoute
   '/platos': typeof PlatosRoute
@@ -57,6 +64,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
   '/mesas': typeof MesasRoute
   '/perfil': typeof PerfilRoute
   '/platos': typeof PlatosRoute
@@ -66,6 +74,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
   '/mesas': typeof MesasRoute
   '/perfil': typeof PerfilRoute
   '/platos': typeof PlatosRoute
@@ -74,12 +83,15 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/mesas' | '/perfil' | '/platos' | '/usuarios' | '/ventas'
+  fullPaths:
+    '/' | '/login' | '/mesas' | '/perfil' | '/platos' | '/usuarios' | '/ventas'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/mesas' | '/perfil' | '/platos' | '/usuarios' | '/ventas'
+  to:
+    '/' | '/login' | '/mesas' | '/perfil' | '/platos' | '/usuarios' | '/ventas'
   id:
     | '__root__'
     | '/'
+    | '/login'
     | '/mesas'
     | '/perfil'
     | '/platos'
@@ -89,6 +101,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  LoginRoute: typeof LoginRoute
   MesasRoute: typeof MesasRoute
   PerfilRoute: typeof PerfilRoute
   PlatosRoute: typeof PlatosRoute
@@ -103,6 +116,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mesas': {
@@ -145,6 +165,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  LoginRoute: LoginRoute,
   MesasRoute: MesasRoute,
   PerfilRoute: PerfilRoute,
   PlatosRoute: PlatosRoute,
