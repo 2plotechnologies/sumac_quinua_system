@@ -13,7 +13,6 @@ return new class extends Migration
     {
         Schema::create('mesas', function (Blueprint $table) {
             $table->id();
-            $table->id();
             $table->string('numero', 10)->unique();
             $table->string('descripcion', 100)->nullable();
             $table->enum('estado', ['disponible', 'ocupada', 'reservada'])->default('disponible');

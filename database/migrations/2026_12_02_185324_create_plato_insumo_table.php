@@ -13,7 +13,14 @@ return new class extends Migration
     {
         Schema::create('plato_insumo', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('plato_id')->constrained('platos')->cascadeOnDelete();
+            $table->foreignId('insumo_id')->constrained('insumos')->cascadeOnDelete();
+            //Cantidad del insumo requerida por cada porción del plato.
+            $table->decimal('cantidad', 10, 4);
+
             $table->timestamps();
+
+            $table->unique(['plato_id', 'insumo_id']);
         });
     }
 
